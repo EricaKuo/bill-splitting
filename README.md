@@ -13,8 +13,24 @@
 
 1. 到 repository 的 **Settings → Pages**
 2. **Source** 選 **Deploy from a branch**
-3. **Branch** 選 `main`、資料夾選 `/ (root)`，按 **Save**
+3. **Branch** 選 `release`、資料夾選 `/ (root)`，按 **Save**
 4. 等一兩分鐘，網址是 <https://ericakuo.github.io/bill-splitting/>
+
+## 開發流程
+
+| 分支 | 用途 |
+|---|---|
+| `develop` | 開發中的最新版本，新功能都合併到這裡 |
+| `feature/<名稱>` | 單一功能，從 `develop` 開出，完成後合併回 `develop` |
+| `release` | 正式版，也是 GitHub Pages 上線的版本 |
+
+1. 從 `develop` 開 `feature/<名稱>` 分支開發並測試。
+2. 完成後用 `--no-ff` 合併回 `develop`。
+3. 確定發布後，把 `develop` 用 `--no-ff` 合併到 `release`，並打上 `vX.Y.Z` 標籤。
+
+版本號：大改版或不相容的變更加 X，新功能加 Y，修正錯誤加 Z。
+
+`main` 只保留建立專案時的紀錄，不再更新。
 
 ## 目前的限制
 
