@@ -6,7 +6,7 @@ const uid=()=>'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const today=()=>ymd(new Date()),md=s=>String(s).slice(5).replace('-','/');
 const svg=(d,s=24)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const I={back:svg('<path d="M15 5l-7 7 7 7"/>'),next:svg('<path d="M9 5l7 7-7 7"/>',20),set:svg('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'),plus:svg('<path d="M12 5v14M5 12h14"/>',22),ok:svg('<path d="M5 13l4 4L19 7"/>'),arrow:svg('<path d="M4 12h15M14 7l5 5-5 5"/>',18),crown:'<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 19V7l5 5 4-8 4 8 5-5v12z"/></svg>'};
+const I={back:svg('<path d="M15 5l-7 7 7 7"/>'),next:svg('<path d="M9 5l7 7-7 7"/>',20),set:svg('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'),plus:svg('<path d="M12 5v14M5 12h14"/>',22),arrow:svg('<path d="M4 12h15M14 7l5 5-5 5"/>',18),crown:'<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 19V7l5 5 4-8 4 8 5-5v12z"/></svg>'};
 const crown=n=>n?`<span class="crown" role="img" aria-label="${n} 頂皇冠">${I.crown}${n>1?n:''}</span>`:'';
 
 /* ---------- 儲存：沿用 v0.1 的 split-v1，舊帳直接能用 ---------- */
@@ -137,7 +137,7 @@ function pageItem(id){
 function pageSettle(){
   const t=T(),{pay,l}=balance(t,tid),m=me(),back=l.filter(e=>e.kind==='transfer').sort((a,b)=>b.created-a.created);
   pay.sort((a,b)=>(b.from===m||b.to===m)-(a.from===m||a.to===m));
-  page('結清',(pay.length?`<ul class="card pay">${pay.map(p=>`<li class="${p.from===m||p.to===m?'':'oth'}"><p>${esc(nm(p.from))}${I.arrow}${esc(nm(p.to))}</p><span class="num">${money(p.show,t.cur)}<small>${approx(t,p.show)}</small></span><button class="tick" data-a="paid" data-f="${esc(p.from)}" data-t="${esc(p.to)}" data-x="${p.amt}" data-s="${p.show}" aria-label="標記 ${esc(nm(p.from))} 付給 ${esc(nm(p.to))} 的錢已付">${I.ok}</button></li>`).join('')}</ul>`:`<div class="done">${svg('<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',44)}已結清</div>`)+(back.length?`<h2>已付</h2><ul class="card list">${back.map(e=>row(t,e)).join('')}</ul>`:''),
+  page('結清',(pay.length?`<ul class="card pay">${pay.map(p=>`<li class="${p.from===m||p.to===m?'':'oth'}"><p>${esc(nm(p.from))}${I.arrow}${esc(nm(p.to))}</p><span class="num">${money(p.show,t.cur)}<small>${approx(t,p.show)}</small></span><button class="tick" data-a="paid" data-f="${esc(p.from)}" data-t="${esc(p.to)}" data-x="${p.amt}" data-s="${p.show}" aria-label="標記 ${esc(nm(p.from))} 付給 ${esc(nm(p.to))} 的錢已付款">已付款</button></li>`).join('')}</ul>`:`<div class="done">${svg('<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',44)}已結清</div>`)+(back.length?`<h2>已付</h2><ul class="card list">${back.map(e=>row(t,e)).join('')}</ul>`:''),
   {back:'/b/'+tid,foot:`<button class="go" data-a="copy">複製到 LINE</button><button class="txt" data-a="copyAll">複製含明細</button>`});
 }
 const foreign=t=>{const k=new Set(t.cur==='TWD'?[]:['TWD']);for(const e of E())k.add(e.cur);for(const c in t.rates)if(t.rates[c]&&CUR[c])k.add(c);k.delete(t.cur);return[...k]};
