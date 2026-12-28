@@ -76,7 +76,8 @@ function render(){
   if(r!=='add'&&r!=='edit')F=null;
   ({b:pageBook,add:()=>pageForm(),edit:()=>pageForm(x),x:()=>pageItem(x),settle:pageSettle,set:pageSet,new:pageNew}[r]||pageList)();
 }
-const page=(title,main,{back,right='<i></i>',hero='',foot=''}={})=>{
+const page=(title,main,{back,right='<i></i>',hero='',foot='',wide=''}={})=>{
+  $('app').className=wide;
   $('app').innerHTML=`<header><div class="bar">${back!=null?`<button data-go="${esc(back)}" aria-label="返回">${I.back}</button>`:'<i></i>'}<h1>${esc(title)}</h1>${right}</div>${hero}</header><main>${main}</main>${foot?`<footer>${foot}</footer>`:''}`;
   document.title=title==='分帳計算機'?title:title+' · 分帳計算機';
 };
@@ -113,9 +114,10 @@ function pageBook(){
   const bars=[...t.members].sort((a,b)=>(b.id===m)-(a.id===m)).map(p=>{const n=net[p.id];return`<li class="${p.id===m?'mine':''}"><span class="name"><span>${esc(p.name)}</span>${crown(s[p.id].crowns)}</span><span class="track"><i class="${n<0?'neg':''}" style="width:${Math.abs(n)/max*50}%"></i><span class="num">${signed(n,t.cur).replace(CUR[t.cur][0],'')}</span></span></li>`}).join('');
   l.sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.created||0)-(a.created||0));
   let d='';const rows=l.map(e=>(e.date!==d?`<li class="day">${esc(md(d=e.date))}</li>`:'')+row(t,e)).join('');
-  page(t.name,`<ul class="card bars">${bars}</ul>${pay.length?`<div class="card"><button class="link" data-go="/settle/${esc(tid)}"><span>結清</span><span class="name">${pay.length} 筆${I.next}</span></button></div>`:''}
-${l.length?`${l.length>12?'<input id="q" type="search" placeholder="搜尋" aria-label="搜尋花費">':''}<ul class="card list" id="list">${rows}</ul>`:''}`,
-  {back:'',right:`<button data-go="/set/${esc(tid)}" aria-label="帳本設定">${I.set}</button>`,hero:`<div class="hero"><b class="num">${mine?signed(mine,t.cur):money(0,t.cur)}</b><span>${approx(t,Math.abs(mine))}</span></div>`,foot:`<button class="go" data-go="/add/${esc(tid)}">${I.plus}記一筆</button>`});
+  const add=`<button class="go" data-go="/add/${esc(tid)}">${I.plus}記一筆</button>`;
+  page(t.name,`<div class="col side"><ul class="card bars">${bars}</ul>${pay.length?`<div class="card"><button class="link" data-go="/settle/${esc(tid)}"><span>結清</span><span class="name">${pay.length} 筆${I.next}</span></button></div>`:''}<div class="desk">${add}</div></div>
+<div class="col">${l.length?`${l.length>12?'<input id="q" type="search" placeholder="搜尋" aria-label="搜尋花費">':''}<ul class="card list" id="list">${rows}</ul>`:''}</div>`,
+  {back:'',right:`<button data-go="/set/${esc(tid)}" aria-label="帳本設定">${I.set}</button>`,hero:`<div class="hero"><b class="num">${mine?signed(mine,t.cur):money(0,t.cur)}</b><span>${approx(t,Math.abs(mine))}</span></div>`,foot:add,wide:'two-col book'});
 }
 const names=o=>Object.keys(o).map(nm).join('、');
 function row(t,e){
@@ -165,14 +167,14 @@ function pageForm(id){
       F.sig=sigOf(baseOf(t,e),e.mode,e.parts);
     }else{const d=draft();if(d)F={...F,...d}}
   }
-  page(id?'修改':'記一筆',`<form id="form" novalidate autocomplete="off">
+  page(id?'修改':'記一筆',`<form id="form" novalidate autocomplete="off"><div class="col panel">
 <div><div class="amt"><input id="fAmt" inputmode="decimal" placeholder="0" aria-label="金額"><select id="fCur" aria-label="幣別">${curOpts(F.cur)}</select></div></div>
 <div class="rate" id="fRateBox"><span id="fR1"></span><input id="fRate" inputmode="decimal" aria-label="匯率"><span id="fR2"></span><span class="mute" id="fRn"></span><button type="button" class="txt" data-a="useRate" id="fRb"></button></div>
 <div class="two"><input id="fName" maxlength="60" placeholder="項目" aria-label="項目"><input id="fDate" type="date" aria-label="日期"></div>
-<div><div class="head"><h2>先付</h2><button type="button" class="txt" data-a="many" id="fMany"></button></div><div id="fPay"></div></div>
-<div><div class="head"><h2>分攤</h2><button type="button" class="txt" data-a="allOn" id="fAll"></button></div>
-<div class="seg" role="group" aria-label="分攤方式">${[['equal','平均'],['share','份數'],['exact','金額']].map(([m,s])=>`<button type="button" data-m="${m}">${s}</button>`).join('')}</div><ul class="ppl" id="fWho"></ul></div>
-</form>`,{back:id?`/x/${tid}/${id}`:'/b/'+tid,foot:`<p id="err" class="err" role="alert"></p><button class="go" form="form">${id?'儲存':'加入'}</button>`});
+<div><div class="head"><h2>先付</h2><button type="button" class="txt" data-a="many" id="fMany"></button></div><div id="fPay"></div></div></div>
+<div class="col panel"><div><div class="head"><h2>分攤</h2><button type="button" class="txt" data-a="allOn" id="fAll"></button></div>
+<div class="seg" role="group" aria-label="分攤方式">${[['equal','平均'],['share','份數'],['exact','金額']].map(([m,s])=>`<button type="button" data-m="${m}">${s}</button>`).join('')}</div><ul class="ppl" id="fWho"></ul></div></div>
+</form>`,{back:id?`/x/${tid}/${id}`:'/b/'+tid,foot:`<p id="err" class="err" role="alert"></p><button class="go" form="form">${id?'儲存':'加入'}</button>`,wide:'two-col form'});
   for(const[k,i]of[['amt','fAmt'],['title','fName'],['rate','fRate']])$(i).value=F[k];
   $('fDate').value=F.date||today();$('fDate').max=today();
   drawPay();drawWho();refresh();if(!id&&!F.amt)$('fAmt').focus();
