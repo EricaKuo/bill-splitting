@@ -65,7 +65,24 @@ h2{font-size:15px;font-weight:600;color:var(--mute)}
 
 label.f{display:grid;gap:4px;font-size:14px;color:var(--mute)}label.f>*{color:var(--ink);font-size:16px}
 .set{display:flex;align-items:center;gap:10px;min-height:56px}.set+.set{border-top:1px solid var(--line)}.set>:first-child{flex:1}.set input:not([type=checkbox]){height:44px}
-form{display:grid;gap:16px}
+form{display:grid;gap:16px}.col{display:grid;gap:16px;align-content:start}.desk{display:none}
 dialog{width:min(480px,calc(100vw - 32px));border:0;border-radius:16px;padding:20px;background:var(--card);color:var(--ink)}dialog::backdrop{background:#0009}dialog>*+*,dialog form>*+*{margin-top:0}dialog[open]{display:grid;gap:14px}dialog h2{font-size:18px;color:var(--ink)}
 #toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;max-width:calc(100vw - 32px);min-height:48px;padding:2px 6px 2px 16px;border-radius:12px;background:var(--ink);color:var(--bg);z-index:9}#toast button{font-weight:700;flex:none}#toast span{padding:8px 10px 8px 0}
 @media(prefers-reduced-motion:no-preference){.track i{transition:width .25s}}
+
+/* 滑鼠操作 */
+@media(hover:hover){.item:hover b,.link:hover{color:var(--main)}.go:hover,.tick:hover{filter:brightness(1.12)}.chips button:hover,.seg button:hover{border-color:var(--main)}.bar button:hover{background:#ffffff1f}}
+
+/* 電腦：頁首滿版；首頁和記一筆分成左右兩欄，其他頁置中 */
+@media(min-width:860px){
+#app{--w:640px;max-width:none}#app.two-col{--w:1080px}
+header{padding-inline:max(24px,calc((100% - var(--w))/2))}.bar button:first-child{margin-left:-12px}.bar button:last-child{margin-right:-12px}
+.hero{padding:20px 0 36px}.hero b{font-size:60px}
+main,footer{width:100%;max-width:calc(var(--w) + 48px);margin-inline:auto;padding-inline:24px}main{flex:none;padding-top:28px;gap:20px}
+footer{position:static;background:none;padding-block:8px 40px}
+.two-col.book main,.form form{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.book main{padding-bottom:40px}.book .side{position:sticky;top:24px}.book footer{display:none}.desk{display:block}
+.bars li{grid-template-columns:minmax(80px,130px) minmax(0,1fr)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;gap:20px}.panel .chips button:not([aria-pressed=true]),.panel input,.panel select{background:var(--bg)}
+.form footer{grid-template-columns:minmax(0,1fr) 260px;align-items:center;justify-items:end}.form footer .go{grid-column:2}.form .err:empty{display:none}
+}
